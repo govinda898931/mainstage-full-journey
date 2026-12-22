@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { step, scan, token, acct, interested, verified, entries, pct, mkPass, type Action, type State } from './logic.ts'
+import { step, scan, token, acct, interested, verified, entries, pct, mkPass, fee, type Action, type State } from './logic.ts'
 import { seed, ENCORE, PAST } from './data.ts'
 const run = (s: State, ...as: Action[]) => as.reduce(step, s)
 const E = ENCORE
@@ -26,5 +26,6 @@ s = run(s, { t: 'close', ev: E })
 assert.equal(acct(s, E, 'fee'), 5900); assert.equal(acct(s, E, 'bank'), 48900); assert.equal(acct(s, E, 'balance'), 0); assert.equal(acct(s, E, 'held'), 0)
 assert.equal(acct(s, E, 'vendor:b2'), 36800); assert.equal(acct(s, E, 'vendor:b1'), 18400)
 for (const t of s.txs) assert.equal(t.lines.reduce((a, l) => a + l[1], 0), 0)
+assert.equal(fee(100000, s.fees.ticketBps), 3750)
 const v = verified(s, PAST); assert.equal(entries(v), 110); assert.equal(pct(v.passEntries, v.passes), '72.1%'); assert.equal(pct(v.interestedEntered, v.interested), '40.0%')
 console.log('All rules pass. Encore entries', entries(verified(s, E)), verified(s, E))

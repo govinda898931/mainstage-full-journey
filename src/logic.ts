@@ -19,7 +19,7 @@ export interface Pass { id: string; ev: string; name: string; code: string; walk
 export interface Expense { id: string; ev: string; label: string; amount: number; via: string; bill: boolean }
 export interface State {
   events: Ev[]; interest: Record<string, boolean>; deals: Deal[]; quotes: Quote[]; bookings: Booking[]; txs: Tx[]
-  passes: Pass[]; expenses: Expense[]; fees: { clubBps: number; vendorBps: number }
+  passes: Pass[]; expenses: Expense[]; fees: { clubBps: number; vendorBps: number; ticketBps: number }
 }
 
 const KEY = 'mainstage-demo-key'

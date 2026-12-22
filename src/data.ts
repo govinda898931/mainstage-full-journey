@@ -49,7 +49,7 @@ export const seed: State = {
     { id: 'stall-1', ev: ENCORE, at: '18 Dec', label: 'Chaat Junction stall fee', lines: [['outside', -5000], ['balance', 4950], ['fee', 50]] },
     { id: 'stall-2', ev: ENCORE, at: '20 Dec', label: 'Momo Cart stall fee', lines: [['outside', -5000], ['balance', 4950], ['fee', 50]] },
   ],
-  passes: [], expenses: [], fees: { clubBps: 100, vendorBps: 800 },
+  passes: [], expenses: [], fees: { clubBps: 100, vendorBps: 800, ticketBps: 375 },
 }
 export const trend = [6, 9, 8, 12, 14, 11, 17, 19, 16, 22, 24, 26, 30, 33]
 export const split = { Year: [['First', 88], ['Second', 74], ['Third', 53], ['Fourth', 32]], College: [['Northfield', 198], ['Riverside', 49]], Branch: [['Computer science', 92], ['Electronics', 61], ['Mechanical', 48], ['Civil', 39], ['Design', 7]] } as Record<string, [string, number][]>
