@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import { step, scan, token, acct, interested, verified, entries, pct, mkPass, type Action, type State } from './logic.ts'
+import { seed, ENCORE, PAST } from './data.ts'
+const run = (s: State, ...as: Action[]) => as.reduce(step, s)
+const E = ENCORE
+let s = run(seed, { t: 'interest', ev: E }, { t: 'interest', ev: E })
+assert.equal(interested(s, E), 248)
+s = run(seed, { t: 'publishPitch', ev: E, headline: 'x' }, { t: 'takeTier', ev: E, tier: 'title', price: 100000, sponsor: 'Volt Cola' })
+assert.equal(run(s, { t: 'takeTier', ev: E, tier: 'title', price: 100000, sponsor: 'Other' }).deals.length, 1)
+s = run(s, { t: 'interest', ev: E }); assert.equal(s.deals[0].frozen.interested, 247)
+assert.equal(step(s, { t: 'approve', id: 'b1', by: 'Kabir' }).bookings[0].status, 'accepted') // no money yet
+s = run(s, { t: 'payDeal', id: 'd1' }, { t: 'payDeal', id: 'd1' }); assert.equal(s.txs.length, 3)
+s = run(s, { t: 'book', quote: 'q1', ev: E, by: 'Kabir' }, { t: 'vendorAnswer', id: 'b2', yes: true }, { t: 'approve', id: 'b2', by: 'Kabir' })
+assert.equal(s.bookings[1].status, 'accepted')
+s = run(s, { t: 'approve', id: 'b2', by: 'Meera' }, { t: 'approve', id: 'b1', by: 'Kabir' })
+assert.deepEqual(s.bookings.map(b => b.status), ['confirmed', 'confirmed'])
+s = run(s, { t: 'openReg', ev: E }, { t: 'getPass', ev: E }, { t: 'eventDay', ev: E })
+assert.equal(s.passes.length, 181)
+const tk = token(s.passes[0])
+let r; [s, r] = scan(s, E, tk); assert.equal(r.kind, 'ok');[s, r] = scan(s, E, tk); assert.equal(r.kind, 'dup'); assert.match(r.sub, /6:30 pm/)
+assert.equal(scan(s, E, tk.slice(0, -1) + '!')[1].kind, 'bad'); assert.match(scan(s, E, token(mkPass('dance', 1, 'X')))[1].sub, /different/)
+assert.equal(step(s, { t: 'close', ev: E }).events[0].status, 'live')
+s = run(s, { t: 'queue', ev: E }, { t: 'walkin', ev: E, name: 'Nia' })
+for (const id of ['b1', 'b2']) s = run(s, { t: 'deliver', id }, { t: 'confirmDelivery', id })
+s = run(s, { t: 'close', ev: E })
+assert.equal(acct(s, E, 'fee'), 5900); assert.equal(acct(s, E, 'bank'), 48900); assert.equal(acct(s, E, 'balance'), 0); assert.equal(acct(s, E, 'held'), 0)
+assert.equal(acct(s, E, 'vendor:b2'), 36800); assert.equal(acct(s, E, 'vendor:b1'), 18400)
+for (const t of s.txs) assert.equal(t.lines.reduce((a, l) => a + l[1], 0), 0)
+const v = verified(s, PAST); assert.equal(entries(v), 110); assert.equal(pct(v.passEntries, v.passes), '72.1%'); assert.equal(pct(v.interestedEntered, v.interested), '40.0%')
+console.log('All rules pass. Encore entries', entries(verified(s, E)), verified(s, E))
